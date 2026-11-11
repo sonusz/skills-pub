@@ -13,7 +13,7 @@ like:
 
 ```
 The close approval review has been completed and the output has been
-written to `/tmp/<feature>/<uuid>/plans/close-approval-review.md`.
+written to `/var/tmp/<feature>/<uuid>/plans/close-approval-review.md`.
 ```
 
 If a reviewer's input is short (≲500 chars) AND mentions a filesystem

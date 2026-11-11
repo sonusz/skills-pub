@@ -46,8 +46,8 @@
 #                    secrets.txt, or null when the scan did not run.
 #
 # Usage:
-#   bash scripts/gather-context.sh --branches main feature/foo --out /tmp/run
-#   bash scripts/gather-context.sh --pr 21 --out /tmp/run
+#   bash scripts/gather-context.sh --branches main feature/foo --out "$RUN_DIR"
+#   bash scripts/gather-context.sh --pr 21 --out "$RUN_DIR"
 
 set -euo pipefail
 

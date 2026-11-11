@@ -26,5 +26,15 @@ def host_os() -> str:
     return sys.platform
 
 
+def scratch_root() -> str:
+    """Directory for large scratch dirs: '/var/tmp' on Linux, '/tmp' elsewhere.
+
+    Linux /tmp can be a RAM-backed tmpfs that a big run fills; macOS /tmp is on
+    disk and pruned by the daily tmp_cleaner, while its /var/tmp is never
+    cleaned. Same contract as ``scratch_root`` in host-os.sh.
+    """
+    return "/var/tmp" if host_os() == "linux" else "/tmp"
+
+
 if __name__ == "__main__":
     print(host_os())

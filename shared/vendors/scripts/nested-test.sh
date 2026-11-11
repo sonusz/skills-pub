@@ -8,6 +8,8 @@ set -eo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CALL_SCRIPT="$SCRIPT_DIR/call.sh"
+# shellcheck source=vendor-launch.sh
+. "$SCRIPT_DIR/vendor-launch.sh"
 
 usage() {
   cat <<'USAGE'
@@ -135,7 +137,7 @@ if [ "${#INNER_VENDORS[@]}" -eq 0 ]; then
 fi
 
 if [ -z "$OUTPUT_DIR" ]; then
-  OUTPUT_DIR=$(mktemp -d /tmp/vendors-nested.XXXXXX)
+  OUTPUT_DIR=$(mktemp -d "$(vendors_scratch_root)/vendors-nested.XXXXXX")
 else
   mkdir -p "$OUTPUT_DIR"
 fi

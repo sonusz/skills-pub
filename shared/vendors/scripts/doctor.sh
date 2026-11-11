@@ -150,7 +150,7 @@ if [ -n "$OUTPUT_DIR" ]; then
   mkdir -p "$OUTPUT_DIR"
   WORK_DIR="$OUTPUT_DIR"
 else
-  WORK_DIR=$(mktemp -d /tmp/vendors-doctor.XXXXXX)
+  WORK_DIR=$(mktemp -d "$(vendors_scratch_root)/vendors-doctor.XXXXXX")
 fi
 
 cleanup() {

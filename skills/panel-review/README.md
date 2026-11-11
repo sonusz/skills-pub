@@ -116,7 +116,8 @@ The scripts can also be run directly. The prompt must be a file, and the
 output directory must be outside the reviewed git worktree.
 
 ```bash
-RUN_DIR=$(mktemp -d /tmp/panel-review.XXXXXX)
+case "$(uname -s)" in Linux) SCRATCH=/var/tmp ;; *) SCRATCH=/tmp ;; esac  # Linux /tmp may be RAM-backed tmpfs
+RUN_DIR=$(mktemp -d "$SCRATCH/panel-review.XXXXXX")
 REVIEW_CWD=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 scripts/launch.sh --cwd "$REVIEW_CWD" [--protect DIR]... prompt.txt vendors.yaml "$RUN_DIR"
 scripts/synthesize.sh prompt.txt vendors.yaml "$RUN_DIR"

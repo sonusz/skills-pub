@@ -108,7 +108,8 @@ different consent model (user-visible writes) and stays gated.
 ## Step 1 — Gather context
 
 ```bash
-RUN_DIR=$(mktemp -d /tmp/pr-review.XXXXXX)
+case "$(uname -s)" in Linux) SCRATCH=/var/tmp ;; *) SCRATCH=/tmp ;; esac  # Linux /tmp may be RAM-backed tmpfs
+RUN_DIR=$(mktemp -d "$SCRATCH/pr-review.XXXXXX")
 echo "RUN_DIR=$RUN_DIR"
 # Local mode:
 bash scripts/gather-context.sh --branches main feature/foo --out "$RUN_DIR"

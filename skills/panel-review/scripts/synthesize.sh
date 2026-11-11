@@ -57,7 +57,7 @@ SYNTHESIS_CALL_LOG="$SYNTHESIS_DIR/call.log"
 SYNTHESIS_STATUS="$SYNTHESIS_DIR/status"
 mkdir -p "$SYNTHESIS_DIR"
 
-WORK=$(mktemp -d /tmp/panel-review-synthesis.XXXXXX)
+WORK=$(mktemp -d "$(panel_scratch_root)/panel-review-synthesis.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 SYNTHESIS_PROMPT="$WORK/synthesis-prompt.txt"
 

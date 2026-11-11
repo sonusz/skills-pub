@@ -1,6 +1,6 @@
 # Result Schema
 
-Read this only when you need the exact shape of `/tmp/comment-fix-result-<pr-number>.json`.
+Read this only when you need the exact shape of `/var/tmp/comment-fix-result-<pr-number>.json`.
 
 ## Stdout summary
 

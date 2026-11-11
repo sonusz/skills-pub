@@ -7,9 +7,16 @@ set -eo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Scratch root as in shared/os/host-os.sh (scratch_root), inline because this
+# test exercises vendor-launch.sh sourcing itself: /var/tmp on Linux (/tmp may
+# be a RAM-backed tmpfs), /tmp elsewhere.
+case "$(uname -s 2>/dev/null)" in
+  Linux) SMOKE_SCRATCH=/var/tmp ;;
+  *)     SMOKE_SCRATCH=/tmp ;;
+esac
 # Canonicalize (pwd -P): call.sh resolves --cwd the same way, and on macOS the
 # mktemp path is the /tmp symlink while the resolved path is /private/tmp/...
-WORK=$(cd "$(mktemp -d /tmp/vendors-smoke.XXXXXX)" && pwd -P)
+WORK=$(cd "$(mktemp -d "$SMOKE_SCRATCH/vendors-smoke.XXXXXX")" && pwd -P)
 cleanup() {
   rm -rf "$WORK"
 }

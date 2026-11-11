@@ -5,11 +5,29 @@ It holds the **one definition of host-OS detection** so the mapping from the
 running system to `linux` / `darwin` / other is not re-typed per script.
 
 - `host-os.sh` — sourced shell library defining `host_os` → `darwin`, `linux`,
-  or `other` (from `uname -s`). Defines the function only: no `set` options,
-  no variables, safe to source into hooks and interactive shells.
+  or `other` (from `uname -s`), and `scratch_root` (below). Defines functions
+  only: no `set` options, no variables, safe to source into hooks and
+  interactive shells.
 - `hostos.py` — `host_os()` → `"linux"`, `"darwin"`, or the raw
-  `sys.platform` for anything else. Load it by path with `importlib`
-  (`python3 shared/os/hostos.py` prints the value).
+  `sys.platform` for anything else, and `scratch_root()`. Load it by path with
+  `importlib` (`python3 shared/os/hostos.py` prints the OS).
+
+## Scratch root
+
+Large scratch dirs (run dirs, audit/eval work trees, vendor work and output
+dirs) go under `scratch_root`: `/var/tmp` on Linux, `/tmp` on macOS and
+anything else.
+
+- Linux: `/tmp` is a RAM-backed tmpfs on some hosts and a big run can fill it;
+  `/var/tmp` is on disk and systemd-tmpfiles ages it out after 30 days.
+- macOS: `/tmp` (`/private/tmp`) is already on disk, and the daily
+  `com.apple.tmp_cleaner` job removes entries idle for 3 days. `/var/tmp` is
+  never cleaned, so leftovers there pile up forever.
+
+Small transient files keep following `${TMPDIR:-/tmp}`, and files holding
+credentials stay out of `/var/tmp` so they never persist on disk. Skill docs
+that cannot source this module use the same rule inline:
+`case "$(uname -s)" in Linux) SCRATCH=/var/tmp ;; *) SCRATCH=/tmp ;; esac`.
 
 ## The rule
 

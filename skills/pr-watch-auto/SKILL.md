@@ -29,7 +29,7 @@ Modes: `alert` (default) reports CI failures only; `fix` runs `auto-fix` on CI f
 Init: preflight; snapshot { ci_sha, ci_status, unresolved_n, active_cr_n, issue_comments_n }.
 
 Loop by precedence:
-1. failed CI + `fix` attempts remain -> evaluate via `auto-fix`, present issue + proposed fix + warning, get user confirmation; on confirm: apply + push + re-snapshot; on decline or escalation: write `/tmp/ci-needs-human-<pr>.md`, exit
+1. failed CI + `fix` attempts remain -> evaluate via `auto-fix`, present issue + proposed fix + warning, get user confirmation; on confirm: apply + push + re-snapshot; on decline or escalation: write `/var/tmp/ci-needs-human-<pr>.md`, exit
 2. failed CI in `alert`, or attempts exhausted -> report, exit
 3. unresolved comments -> evaluate threads, user chooses actions, apply approved fixes, test, push, reply/resolve, re-snapshot
 4. active change requests OR new issue comments -> present to user (no auto-fix path; no file scope), take user-directed action, re-snapshot
@@ -127,10 +127,10 @@ When `ci_status == "failed"` in `fix` mode and attempts remain:
    - **Proposed fix**: `auto-fix`'s description of the change.
    - **Snapshot**: branch + short `prior_head_sha`.
    - **Warning**: *"If you confirm, this fix will be applied, committed, and pushed without further confirmation — but only if the remote head is still `<prior_head_sha>` when the push runs. If someone else pushed in the meantime, the push will refuse and you'll be re-prompted."*
-5. Decline → write `/tmp/ci-needs-human-<pr>.md` (triage + reason) and exit. The file is a persistent per-PR escalation receipt; the skill never deletes it.
+5. Decline → write `/var/tmp/ci-needs-human-<pr>.md` (triage + reason) and exit. The file is a persistent per-PR escalation receipt; the skill never deletes it.
 6. Confirm → invoke `auto-fix` with `{ mode: "apply", error_log, branch, affected_files, attempt_number, confirmed_evaluate_hash: <step-2 hash> }`. If auto-fix escalates with `evaluate hash mismatch`, the proposed change has drifted — re-run from step 2 with fresh evaluate output and a fresh confirmation.
    - `applied`: push via `scripts/push-with-snapshot.sh --prior-head-sha "$prior_head_sha"`. Push exit 4 (remote drifted) → fetch fresh state, show the user the new head + new commits, get fresh confirmation, retry. Push success → re-snapshot, loop.
-   - `escalated`: write `/tmp/ci-needs-human-<pr>.md` with `conflict`/`evidence`/`recommendation` and exit.
+   - `escalated`: write `/var/tmp/ci-needs-human-<pr>.md` with `conflict`/`evidence`/`recommendation` and exit.
 
 Each attempt repeats steps 1–6; gates are per-attempt, never carried. On the final attempt, skip `auto-fix` and write the needs-human file directly.
 

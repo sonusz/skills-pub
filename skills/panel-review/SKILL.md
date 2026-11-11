@@ -99,7 +99,7 @@ Strip credentials and tokens before sending: run `bash shared/secrets/scan.sh` o
 
 For env-specific launcher quirks (SSL certs, proxy vars, per-vendor flags), check your runtime's user-level notes or memory file — never bake machine-specific setup into skill source.
 
-Write the finalized prompt to a file (e.g., `/tmp/panel-prompt.XXXX.txt`) — `launch.sh` reads from disk so all panel calls see identical bytes regardless of shell quoting.
+Write the finalized prompt to a file (e.g., `$SCRATCH/panel-prompt.XXXX.txt`, with `$SCRATCH` set as in the block below) — `launch.sh` reads from disk so all panel calls see identical bytes regardless of shell quoting.
 
 ### 3. Approval checkpoint — explicit, before launch
 
@@ -156,7 +156,8 @@ automatically.
 Each call writes `$RUN_DIR/<id>/out`, `$RUN_DIR/<id>/log`, `$RUN_DIR/<id>/status`, and `$RUN_DIR/<id>/call.log`. Use `out` for review content; use `status`, `log`, and `call.log` only when diagnosing failed or slow vendor calls.
 
 ```bash
-RUN_DIR=$(mktemp -d /tmp/panel-review.XXXXXX)
+case "$(uname -s)" in Linux) SCRATCH=/var/tmp ;; *) SCRATCH=/tmp ;; esac  # Linux /tmp may be RAM-backed tmpfs
+RUN_DIR=$(mktemp -d "$SCRATCH/panel-review.XXXXXX")
 echo "RUN_DIR=$RUN_DIR"   # echo so the agent captures the path for §5
 REVIEW_CWD=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 scripts/launch.sh --cwd "$REVIEW_CWD" [--protect DIR]... <prompt_file> vendors.yaml "$RUN_DIR"

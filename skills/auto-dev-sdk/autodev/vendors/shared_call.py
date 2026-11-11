@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
+from autodev.state.hostos import _scratch_root
 from autodev.state.process_registry import (
     register_process,
     terminate_process_group,
@@ -255,7 +256,7 @@ def call_shared_vendor(
         )
 
     normalized = normalize_shared_vendor(vendor)
-    with tempfile.TemporaryDirectory(prefix="autodev-vendors.") as tmp:
+    with tempfile.TemporaryDirectory(prefix="autodev-vendors.", dir=os.environ.get("TMPDIR") or _scratch_root()) as tmp:
         work_dir = Path(tmp)
         prompt_file = work_dir / "prompt.txt"
         prompt_file.write_text(prompt, encoding="utf-8")

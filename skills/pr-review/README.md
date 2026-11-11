@@ -70,7 +70,8 @@ The scripts can be run directly. Run them from inside the reviewed repository; t
 
 ```bash
 SKILL=~/.claude/skills/pr-review
-RUN_DIR=$(mktemp -d /tmp/pr-review.XXXXXX)
+case "$(uname -s)" in Linux) SCRATCH=/var/tmp ;; *) SCRATCH=/tmp ;; esac  # Linux /tmp may be RAM-backed tmpfs
+RUN_DIR=$(mktemp -d "$SCRATCH/pr-review.XXXXXX")
 
 bash "$SKILL/scripts/doctor.sh"
 

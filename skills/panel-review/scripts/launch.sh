@@ -140,7 +140,7 @@ if command -v git >/dev/null 2>&1 \
   case "$RUN_DIR/" in
     "$PANEL_REVIEW_GIT_ROOT"/*)
       printf "FAIL: output_dir must be outside reviewed git worktree: %s\n" "$RUN_DIR" >&2
-      printf "Use a temp dir such as /tmp/panel-review.XXXXXX.\n" >&2
+      printf "Use a temp dir such as %s/panel-review.XXXXXX.\n" "$(panel_scratch_root)" >&2
       exit 2
       ;;
   esac

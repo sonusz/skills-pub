@@ -106,7 +106,7 @@ identical failures or 2 hours.
 
 Escalated back to you:
 
-- `/tmp/ci-needs-human-<pr>.md`, written when you decline a CI fix or
+- `/var/tmp/ci-needs-human-<pr>.md`, written when you decline a CI fix or
   `auto-fix` escalates. It holds the triage or conflict report and is never
   deleted by the skill.
 - Top-level change requests and new PR comments, printed with author and body
@@ -115,7 +115,7 @@ Escalated back to you:
 - Snapshot refusals: a push or thread action that finds the PR changed shows
   you the new commits or comments and asks again.
 
-At the end a summary table is printed and `/tmp/comment-fix-result-<pr-number>.json`
+At the end a summary table is printed and `/var/tmp/comment-fix-result-<pr-number>.json`
 is written in the shape given by `references/result-schema.md`.
 
 ## How it works

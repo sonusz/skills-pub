@@ -17,6 +17,21 @@ PANEL_SKILL_DIR="${PANEL_SKILL_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 PANEL_VENDORS_DIR="$PANEL_SKILL_DIR/shared/vendors"
 PANEL_VENDOR_CALL="$PANEL_VENDORS_DIR/scripts/call.sh"
 
+# Directory for scratch dirs: scratch_root from shared/os/host-os.sh, reached
+# beside the vendors module (shared/vendors/../os); a materialized install
+# without shared/os keeps the inline copy: /var/tmp on Linux (/tmp may be a
+# RAM-backed tmpfs), /tmp elsewhere (on disk on macOS and pruned daily there).
+panel_scratch_root() {
+  if [ -r "$PANEL_VENDORS_DIR/../os/host-os.sh" ]; then
+    ( . "$PANEL_VENDORS_DIR/../os/host-os.sh" && scratch_root )
+    return
+  fi
+  case "$(uname -s 2>/dev/null)" in
+    Linux) printf '/var/tmp\n' ;;
+    *)     printf '/tmp\n' ;;
+  esac
+}
+
 panel_yaml_value() {
   local yaml_file="$1"
   local section="$2"

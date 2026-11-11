@@ -54,6 +54,6 @@ Read this when auditing the security posture or debugging auth-related issues.
 
 ## State files
 
-Temp state files (`/tmp/ci-state-*.json`, `/tmp/comment-state-*.json`) contain branch names, error logs, and comment text — never tokens. They are created with `umask 077` (owner-only) and cleaned up by the script that created them.
+Temp state files (`/var/tmp/ci-state-*.json`, `/var/tmp/comment-state-*.json`) contain branch names, error logs, and comment text — never tokens. They are created with `umask 077` (owner-only) and cleaned up by the script that created them.
 
-`/tmp/ci-needs-human-<pr>.md` is different: it's an **intentionally-persistent escalation receipt** written by the orchestrator agent (not a script) when the user declines a CI-fix gate or `auto-fix` returns `escalated`. The skill never deletes it; the user reads it after the run and removes it manually once the failure has been addressed. The path is per-PR so concurrent runs don't collide. May contain CI build-error excerpts; do not commit it to a repo.
+`/var/tmp/ci-needs-human-<pr>.md` is different: it's an **intentionally-persistent escalation receipt** written by the orchestrator agent (not a script) when the user declines a CI-fix gate or `auto-fix` returns `escalated`. The skill never deletes it; the user reads it after the run and removes it manually once the failure has been addressed. The path is per-PR so concurrent runs don't collide. May contain CI build-error excerpts; do not commit it to a repo.

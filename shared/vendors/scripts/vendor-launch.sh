@@ -65,12 +65,22 @@ if [ -r "$VENDORS_HOST_OS_LIB" ]; then
   # shellcheck source=../../os/host-os.sh
   . "$VENDORS_HOST_OS_LIB"
   vendors_host_os() { host_os; }
+  vendors_scratch_root() { scratch_root; }
 else
   vendors_host_os() {
     case "$(uname -s 2>/dev/null)" in
       Darwin) printf 'darwin\n' ;;
       Linux)  printf 'linux\n' ;;
       *)      printf 'other\n' ;;
+    esac
+  }
+  # Inline copy of scratch_root (shared/os/host-os.sh): /var/tmp on Linux,
+  # where /tmp may be a RAM-backed tmpfs; /tmp elsewhere (on disk on macOS and
+  # pruned by its daily tmp_cleaner, which never touches /var/tmp).
+  vendors_scratch_root() {
+    case "$(vendors_host_os)" in
+      linux) printf '/var/tmp\n' ;;
+      *)     printf '/tmp\n' ;;
     esac
   }
 fi

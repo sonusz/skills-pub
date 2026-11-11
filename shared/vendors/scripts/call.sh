@@ -687,7 +687,7 @@ vendors_session_state_dir() {
   fi
 }
 
-WORK_DIR=$(mktemp -d /tmp/vendors.XXXXXX)
+WORK_DIR=$(mktemp -d "$(vendors_scratch_root)/vendors.XXXXXX")
 PIDS=()
 OUTPUT_LOCK_DIRS=()
 CALL_DIRS=()
@@ -1596,7 +1596,7 @@ if [ "${#SESSION_KEYS[@]}" -gt 0 ]; then
 fi
 
 if [ -z "$OUTPUT_DIR" ]; then
-  OUTPUT_DIR=$(mktemp -d /tmp/vendors-output.XXXXXX)
+  OUTPUT_DIR=$(mktemp -d "$(vendors_scratch_root)/vendors-output.XXXXXX")
 else
   mkdir -p "$OUTPUT_DIR"
 fi

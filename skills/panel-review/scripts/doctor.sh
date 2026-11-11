@@ -83,7 +83,7 @@ if [ -n "$OUTPUT_DIR" ]; then
   mkdir -p "$OUTPUT_DIR"
   WORK="$OUTPUT_DIR"
 else
-  WORK=$(mktemp -d /tmp/panel-review-doctor.XXXXXX)
+  WORK=$(mktemp -d "$(panel_scratch_root)/panel-review-doctor.XXXXXX")
 fi
 
 cleanup() {

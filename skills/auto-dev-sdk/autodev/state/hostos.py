@@ -44,3 +44,15 @@ def _host_os() -> str:
     if sys.platform == "darwin":
         return "darwin"
     return sys.platform
+
+
+def _scratch_root() -> str:
+    """'/var/tmp' on Linux (/tmp may be a RAM-backed tmpfs), '/tmp' elsewhere.
+
+    Same contract as ``scratch_root`` in shared/os/hostos.py: macOS /tmp is
+    on disk and pruned daily, while its /var/tmp is never cleaned.
+    """
+    shared = _shared_hostos_module()
+    if shared is not None and hasattr(shared, "scratch_root"):
+        return shared.scratch_root()
+    return "/var/tmp" if _host_os() == "linux" else "/tmp"
