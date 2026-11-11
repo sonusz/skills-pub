@@ -89,7 +89,7 @@ bash "$SKILL/scripts/post-review-thread.sh" --pr 21 --path src/queue.go \
   --body-file "$RUN_DIR/thread-1.md" --start-line 40 --end-line 48 [--commit <sha>]
 ```
 
-`gather-context.sh` writes into `--out`: `mode`, `pr_number` (GitHub mode), `head_sha`, `merge_base_sha`, `repo_root`, `base_ref`, `head_ref`, `diff.patch`, `diff-stat.txt`, `files.txt` (every added or modified file, unfiltered), `secrets.txt` and `summary.json`. The diff is taken from the merge base so it reflects what the change adds, not unrelated commits on the base branch.
+`gather-context.sh` writes into `--out`: `mode`, `pr_number` (GitHub mode), `head_sha`, `merge_base_sha`, `repo_root` (a detached worktree at `head_sha` under `--out`, so reviewers cannot write into your checkout; `--out` must be outside the repository and the worktree is removed when the review ends), `source_repo_root`, `base_ref`, `head_ref`, `diff.patch`, `diff-stat.txt`, `files.txt` (every added or modified file, unfiltered), `secrets.txt` and `summary.json`. The diff is taken from the merge base so it reflects what the change adds, not unrelated commits on the base branch.
 
 `post-review-thread.sh` re-fetches the PR head SHA immediately before posting unless `--commit` is given, prints a JSON line `{id, html_url, path, line, start_line, commit_id}` on success, and exits 1 on usage error, 2 on auth or network failure, 3 when GitHub rejects the comment (for example a line outside the diff).
 

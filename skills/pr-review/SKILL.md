@@ -124,7 +124,8 @@ Output (under `$RUN_DIR`):
 | `pr_number` | PR # (gh mode only) |
 | `head_sha` | head SHA |
 | `merge_base_sha` | merge-base used for `diff.patch` |
-| `repo_root` | absolute audit root passed to panel-review as `--cwd` |
+| `repo_root` | audit root passed to panel-review as `--cwd`: a detached worktree at `head_sha` under `$RUN_DIR`, so a reviewer that writes despite the prompt cannot touch the user's checkout. `--out` must be outside the repository. |
+| `source_repo_root` | the repository that owns that worktree (used for cleanup in Step 6) |
 | `base_ref`, `head_ref` | branch names (origin/ prefix stripped) |
 | `diff.patch` | unified diff |
 | `diff-stat.txt` | `git diff --stat` |
@@ -166,6 +167,18 @@ further approval needed — the user already opted in at Step 0):
 
 Mention skipped categories in the summary so the user sees what was
 intentionally not reviewed.
+
+---
+
+### Panel timeouts
+
+Launch both phases' panels with `PANEL_CALL_TIMEOUT=1500` and
+`PANEL_CALL_TIMEOUT_EXTEND=0`: 25 minutes per vendor, then the call is
+killed. A real PR review routinely needs more than panel-review's 5-minute
+default, and with the extension on, a vendor that loops output (cursor did)
+holds the whole review open indefinitely. If a vendor times out, narrow
+or split the round (see `references/troubleshooting.md`) instead of raising
+the limit.
 
 ---
 
@@ -325,8 +338,15 @@ Print a summary table:
 - Recommended next steps (what to fix, what to file as an issue, what
   to accept-with-doc).
 
-Clean up `$RUN_DIR` only after the user confirms they don't need the
-intermediate prompts. Some users want them for their own records.
+Remove the audit worktree once both phases are done and findings are
+verified — it is registered in the user's repository:
+
+```bash
+git -C "$(cat "$RUN_DIR/source_repo_root")" worktree remove --force "$(cat "$RUN_DIR/repo_root")"
+```
+
+Clean up the rest of `$RUN_DIR` only after the user confirms they don't
+need the intermediate prompts. Some users want them for their own records.
 
 ---
 

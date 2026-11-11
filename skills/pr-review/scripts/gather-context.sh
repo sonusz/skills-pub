@@ -22,7 +22,9 @@
 #   pr_number        PR number (pr mode only)
 #   head_sha         SHA of head commit
 #   merge_base_sha   merge-base used for the review diff
-#   repo_root        absolute audit root reviewers use as --cwd
+#   repo_root        audit root reviewers use as --cwd: a detached worktree
+#                    at head_sha under --out (remove it when done)
+#   source_repo_root the repository the worktree belongs to
 #   base_ref         base branch name (origin/ prefix stripped)
 #   head_ref         head branch name (origin/ prefix stripped)
 #   diff.patch       full unified diff
@@ -213,13 +215,35 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Audit root: a detached worktree at HEAD_SHA
+# ---------------------------------------------------------------------------
+# Reviewers run with write access in the audit root, and one has written
+# test files there despite the prompt. A throwaway worktree keeps such writes
+# out of the user's checkout. Submodules are not initialized in it.
+OUT_ABS="$(cd "$OUT" && pwd -P)"
+case "$OUT_ABS/" in
+  "$REPO_ROOT"/*)
+    echo "Error: --out must be outside the repository ($REPO_ROOT)." >&2
+    exit 2
+    ;;
+esac
+AUDIT_ROOT="$OUT_ABS/audit-root"
+if [[ -e "$AUDIT_ROOT" ]]; then
+  echo "Error: $AUDIT_ROOT already exists. Use a fresh --out, or remove it with:" >&2
+  echo "  git -C \"$REPO_ROOT\" worktree remove --force \"$AUDIT_ROOT\"" >&2
+  exit 2
+fi
+git worktree add --quiet --detach "$AUDIT_ROOT" "$HEAD_SHA"
+
+# ---------------------------------------------------------------------------
 # Write metadata
 # ---------------------------------------------------------------------------
 echo "$MODE" > "$OUT/mode"
 [[ "$MODE" == "pr" ]] && echo "$PR_NUMBER" > "$OUT/pr_number"
 echo "$HEAD_SHA" > "$OUT/head_sha"
 echo "$MERGE_BASE" > "$OUT/merge_base_sha"
-echo "$REPO_ROOT" > "$OUT/repo_root"
+echo "$AUDIT_ROOT" > "$OUT/repo_root"
+echo "$REPO_ROOT" > "$OUT/source_repo_root"
 echo "$BASE_REF" > "$OUT/base_ref"
 echo "$HEAD_REF" > "$OUT/head_ref"
 
@@ -231,7 +255,8 @@ jq -n \
   --arg pr_number "${PR_NUMBER:-}" \
   --arg head_sha "$HEAD_SHA" \
   --arg merge_base_sha "$MERGE_BASE" \
-  --arg repo_root "$REPO_ROOT" \
+  --arg repo_root "$AUDIT_ROOT" \
+  --arg source_repo_root "$REPO_ROOT" \
   --arg base_ref "$BASE_REF" \
   --arg head_ref "$HEAD_REF" \
   --argjson file_count "$FILE_COUNT" \
@@ -245,6 +270,7 @@ jq -n \
     head_sha: $head_sha,
     merge_base_sha: $merge_base_sha,
     repo_root: $repo_root,
+    source_repo_root: $source_repo_root,
     base_ref: $base_ref,
     head_ref: $head_ref,
     file_count: $file_count,

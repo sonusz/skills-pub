@@ -47,7 +47,7 @@ Both `shared/github-ops/comment-resolve.sh` and `scripts/push-with-snapshot.sh` 
 
 Read this when auditing the security posture or debugging auth-related issues.
 
-- `_init_github_auth()` retrieves the PAT inside a `bash -c` subshell and writes it to a temp env file created via `mktemp "${TMPDIR:-/tmp}/.pr-watch-env.XXXXXX"` (randomized filename, mode `0600`). The value never appears in tool output or stdout. The cleanup `EXIT` trap is registered immediately after `mktemp`, before any other work, so a kill between mktemp and a caller's later trap registration cannot leak the file.
+- `_init_github_auth()` retrieves the PAT inside a `bash -c` subshell and writes it to a temp env file created via `mktemp "${TMPDIR:-/tmp}/.github-ops-auth.env.XXXXXX"` (randomized filename, mode `0600`). The value never appears in tool output or stdout. The cleanup `EXIT` trap is registered immediately after `mktemp`, before any other work, so a kill between mktemp and a caller's later trap registration cannot leak the file.
 - The token is written as plain `key=value` data, not as a quoted shell expression. `_source_github_auth()` loads it via `read` and a `${var#prefix}` strip, never via `source`, so a token containing `"`, `$`, `` ` ``, or `\` cannot execute as shell. PATs are alphanumeric today; this is defense in depth.
 - `_auth_curl()` passes the `Authorization` header via `curl --config` with process substitution — the token never appears in `ps` or `/proc/PID/cmdline`. Both load and curl wrappers temporarily disable `xtrace` around the sensitive line so `bash -x` cannot print the value.
 - Callers may still register `trap _cleanup_github_auth EXIT` themselves; re-registering the same handler is a no-op.

@@ -35,12 +35,11 @@ One of:
 
 - **Vendor CLI not installed / not on PATH.** Run
   `shared/vendors/scripts/doctor.sh`.
-- **Vendor stalled past the call timeout** (default 5 min). A vendor that
-  is still streaming output at the deadline is not killed — panel-review
-  extends it in 5-minute windows (`PANEL_CALL_TIMEOUT_EXTEND`, default 300)
-  and only kills after a silent window, so a timeout here means the vendor
-  produced nothing for a full window. Broader file manifests take longer to
-  inspect. Narrow Phase 1 to files the doc names, or split Phase 2 into
+- **Vendor timed out.** pr-review runs panels with `PANEL_CALL_TIMEOUT=1500`
+  and `PANEL_CALL_TIMEOUT_EXTEND=0` (see SKILL.md § Panel timeouts), so a
+  vendor is killed at 25 minutes even while it is still working — claude has
+  hit this by re-running chart renders, Terraform tests and `go test` on a
+  broad manifest. Broader file manifests take longer to inspect. Narrow Phase 1 to files the doc names, or split Phase 2 into
   subsystem/path-based rounds; do not paste or trim file bodies. Raise
   `PANEL_CALL_TIMEOUT` only for an already-focused round.
 - **Auth drifted mid-session.** For Agy, run `agy` once interactively to refresh
