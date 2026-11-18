@@ -6,6 +6,8 @@
 #   issue.sh comments <n>                  every comment (created_at, author, body)
 #   issue.sh comment <n> <file>            post the file as a comment
 #   issue.sh body <n> <file>               replace the body with the file (PATCH)
+#   issue.sh title <n> "<title>"           replace the title (PATCH): a wrong title is
+#                                          corrected in place, like a wrong body
 #   issue.sh setline <n> "<marker>" "<v>"  rewrite the value after a bold marker such as
 #                                          "**修复 commit**" on the body line that carries it
 #                                          (appends "- <marker> <v>" when absent)
@@ -68,6 +70,9 @@ PY
   body)
     python3 -c 'import json,sys; print(json.dumps({"body":open(sys.argv[1]).read()}))' "${2:?file}" > "$T/b.json"
     _auth_curl -o /dev/null -w 'PATCH %{http_code}\n' -X PATCH "$API/issues/${1:?n}" --data-binary @"$T/b.json";;
+  title)
+    python3 -c 'import json,sys; print(json.dumps({"title":sys.argv[1]}))' "${2:?title}" > "$T/t.json"
+    _auth_curl -o /dev/null -w 'PATCH %{http_code}\n' -X PATCH "$API/issues/${1:?n}" --data-binary @"$T/t.json";;
   setline)
     n="${1:?n}"; marker="${2:?marker}"; val="${3:?value}"
     _auth_curl "$API/issues/$n" > "$T/i.json"

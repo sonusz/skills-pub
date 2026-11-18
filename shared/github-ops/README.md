@@ -45,6 +45,7 @@ scripts from inside the repository you mean.
 | read its comments (all pages) | `issue.sh comments <n>` |
 | post a comment from a file | `issue.sh comment <n> <file>` |
 | replace the body | `issue.sh body <n> <file>` |
+| replace the title | `issue.sh title <n> "<title>"` |
 | rewrite one bold-marker line in the body, e.g. `**修复 commit**` | `issue.sh setline <n> "**修复 commit**" "\`abc1234\`"` |
 | close (completed / not_planned) | `issue.sh close <n> [not_planned]` |
 | reopen | `issue.sh reopen <n>` |
